@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Cena Pradu G12W</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg:#090b0f;--bg2:#10141a;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#e6e9f0;--muted:#5a6272;--cheap:#22c55e;--cheap-bg:rgba(34,197,94,0.11);
+  --mid:#f59e0b;--mid-bg:rgba(245,158,11,0.11);--exp:#ef4444;--exp-bg:rgba(239,68,68,0.11);
+  --accent:#3b82f6;--mono:'Space Mono',monospace;--sans:'DM Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--sans)}
+.app{display:grid;grid-template-columns:300px 1fr;height:100vh;width:100%}
+.left{display:flex;flex-direction:column;gap:9px;padding:12px;border-right:1px solid var(--border);overflow:hidden}
+.right{display:flex;flex-direction:column;gap:9px;padding:12px;overflow:hidden}
+.brand{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;padding-bottom:7px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between}
+.brand em{color:var(--accent);font-style:normal}
+.clock-card{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:12px 14px;display:flex;flex-direction:column;align-items:center;gap:3px;flex-shrink:0}
+.clock-time{font-family:var(--mono);font-size:54px;font-weight:700;line-height:1;letter-spacing:-3px}
+.clock-date{font-size:10px;color:var(--muted);font-family:var(--mono);letter-spacing:.04em}
+.clock-period{margin-top:4px;font-size:9px;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:100px;font-family:var(--mono)}
+.period-day{background:rgba(245,158,11,.14);color:#f59e0b}
+.period-night{background:rgba(99,102,241,.14);color:#818cf8}
+.period-extra{background:rgba(34,197,94,.14);color:#22c55e}
+.price-card{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:11px 14px;flex-shrink:0}
+.slbl{font-family:var(--mono);font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.price-row{display:flex;align-items:baseline;gap:5px}
+.price-big{font-family:var(--mono);font-size:44px;font-weight:700;line-height:1;transition:color .5s}
+.price-unit{font-size:12px;color:var(--muted)}
+.price-badge{display:inline-flex;padding:2px 9px;border-radius:100px;font-size:8px;letter-spacing:.1em;text-transform:uppercase;font-family:var(--mono);margin-top:5px}
+.badge-cheap{background:var(--cheap-bg);color:var(--cheap)}
+.badge-mid{background:var(--mid-bg);color:var(--mid)}
+.badge-exp{background:var(--exp-bg);color:var(--exp)}
+.bdgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin-top:9px;padding-top:9px;border-top:1px solid var(--border)}
+.bdi{display:flex;flex-direction:column;gap:1px}
+.bdl{font-size:8px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.bdv{font-size:11px;font-family:var(--mono)}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;flex-shrink:0}
+.sc{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:9px 11px}
+.sl{font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:var(--mono)}
+.sv{font-size:17px;font-family:var(--mono);font-weight:700;margin-top:3px}
+.err{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:7px;padding:7px 11px;font-size:9px;color:#f87171;font-family:var(--mono);display:none}
+.footer{font-size:9px;color:var(--muted);font-family:var(--mono);text-align:center;margin-top:auto;padding-top:4px}
+.chart-card{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:11px 14px;display:flex;flex-direction:column;flex:1;min-height:0}
+.chart-hdr{display:flex;align-items:center;gap:7px;margin-bottom:8px;flex-shrink:0}
+.chart-ttl{font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.chart-sub{margin-left:auto;font-size:9px;color:var(--muted);font-family:var(--mono)}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex-shrink:0}
+.chart-wrap{position:relative;flex:1;min-height:0}
+.chart-wrap canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+.loading{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:10px;font-family:var(--mono);gap:8px;flex:1}
+.spinner{width:13px;height:13px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.nodata{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:10px;font-family:var(--mono);flex:1;text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="left">
+    <div class="brand"><span>&#9889; G12W &middot; <em>Energa</em></span><span id="upd">&#8230;</span></div>
+    <div class="clock-card">
+      <div class="clock-time" id="cT">--:--</div>
+      <div class="clock-date" id="cD">--</div>
+      <div class="clock-period" id="cP">--</div>
+    </div>
+    <div class="price-card">
+      <div class="slbl">Twoja cena teraz</div>
+      <div class="price-row">
+        <div class="price-big" id="pNow">--</div>
+        <div class="price-unit">gr/kWh</div>
+      </div>
+      <div class="price-badge badge-mid" id="pBadge" style="display:none"></div>
+      <div class="bdgrid">
+        <div class="bdi"><div class="bdl">Gielda (RCE)</div><div class="bdv" id="bRce">--</div></div>
+        <div class="bdi"><div class="bdl">Dystrybucja</div><div class="bdv" id="bDist">--</div></div>
+        <div class="bdi"><div class="bdl">OZE+kog+jak</div><div class="bdv" id="bFees">--</div></div>
+        <div class="bdi"><div class="bdl">Marza</div><div class="bdv" id="bMargin">--</div></div>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="sc"><div class="sl">Min dzis</div><div class="sv" id="sMin" style="color:var(--cheap)">--</div></div>
+      <div class="sc"><div class="sl">Sr. dzis</div><div class="sv" id="sAvg" style="color:var(--mid)">--</div></div>
+      <div class="sc"><div class="sl">Max dzis</div><div class="sv" id="sMax" style="color:var(--exp)">--</div></div>
+    </div>
+    <div class="err" id="errBox"></div>
+    <div class="footer" id="footer"></div>
+  </div>
+  <div class="right">
+    <div class="chart-card">
+      <div class="chart-hdr">
+        <span class="dot" style="background:#3b82f6"></span>
+        <span class="chart-ttl">Ceny dzis &mdash; pelny koszt [gr/kWh]</span>
+      </div>
+      <div id="tL" class="loading"><div class="spinner"></div>Pobieram dane PSE&hellip;</div>
+      <div class="chart-wrap" id="tW" style="display:none"><canvas id="cT2" role="img" aria-label="Wykres cen na dzis"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-hdr">
+        <span class="dot" style="background:#a855f7"></span>
+        <span class="chart-ttl">Ceny jutro &mdash; pelny koszt [gr/kWh]</span>
+        <span class="chart-sub" id="tmrBadge"></span>
+      </div>
+      <div id="tmrL" class="loading"><div class="spinner"></div>Sprawdzam jutro&hellip;</div>
+      <div id="tmrND" class="nodata" style="display:none">Dane na jutro dostepne po 14:00</div>
+      <div class="chart-wrap" id="tmrW" style="display:none"><canvas id="cTmr" role="img" aria-label="Wykres cen na jutro"></canvas></div>
+    </div>
+  </div>
+</div>
+<script>
+const T={g12DayStart:6,g12DayEnd:22,g12ExtraNightEnabled:true,g12ExtraNightStart:13,g12ExtraNightEnd:15,
+g12ActiveDays:[1,2,3,4,5],g12DayDistributionRate:.494091,g12NightDistributionRate:.104673,
+qualityFeeRate:.040713,cogenFeeRate:.00369,ozeFeeRate:.008979,sellerMarginRate:.0984};
+
+function zone(dt){
+  const h=dt.getHours(),dow=dt.getDay();
+  if(!T.g12ActiveDays.includes(dow))return'night';
+  if(T.g12ExtraNightEnabled&&h>=T.g12ExtraNightStart&&h<T.g12ExtraNightEnd)return'extra';
+  if(h>=T.g12DayStart&&h<T.g12DayEnd)return'day';
+  return'night';
+}
+function calc(rce,z){
+  const r=rce/10,d=(z==='day'?T.g12DayDistributionRate:T.g12NightDistributionRate)*100,
+  f=(T.qualityFeeRate+T.cogenFeeRate+T.ozeFeeRate)*100,m=T.sellerMarginRate*100;
+  return{rce:r,dist:d,fees:f,margin:m,total:r+d+f+m,zone:z};
+}
+function ds(d){return d.toISOString().split('T')[0]}
+async function fetchRCE(date){
+  const r=await fetch(`https://api.raporty.pse.pl/api/rce-pln?$filter=business_date eq '${date}'&$orderby=dtime`);
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return(await r.json()).value||[];
+}
+function byHour(recs){
+  const m={};
+  for(const r of recs){const h=new Date(r.dtime).getHours();(m[h]=m[h]||[]).push(r.rce_pln);}
+  const o=[];
+  for(let h=0;h<24;h++)if(m[h])o.push({hour:h,rce:m[h].reduce((a,b)=>a+b,0)/m[h].length});
+  return o;
+}
+function pColor(p,mn,mx){if(mx===mn)return'#3b82f6';const r=(p-mn)/(mx-mn);return r<.33?'#22c55e':r<.66?'#f59e0b':'#ef4444'}
+
+let todayData=[],tmrData=[],chT=null,chTmr=null;
+const ZL={day:'☀ dzienna',night:'☾ nocna',extra:'✦ extra (noc)'};
+
+function mkChart(id,labels,totals,colors,cur,bds){
+  const ctx=document.getElementById(id).getContext('2d');
+  return new Chart(ctx,{
+    type:'bar',
+    data:{labels,datasets:[{data:totals,backgroundColor:colors,
+      borderColor:labels.map((_,i)=>i===cur?'#fff':'transparent'),
+      borderWidth:labels.map((_,i)=>i===cur?2:0),borderRadius:2}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{
+        backgroundColor:'#161b23',titleColor:'#9ca3af',bodyColor:'#e6e9f0',
+        borderColor:'rgba(255,255,255,.13)',borderWidth:1,padding:10,
+        titleFont:{family:'Space Mono',size:11},bodyFont:{family:'Space Mono',size:10},
+        callbacks:{
+          title:i=>labels[i[0].dataIndex],
+          afterTitle:i=>{const b=bds&&bds[i[0].dataIndex];return b?(ZL[b.zone]||''):'';},
+          label:()=>null,
+          afterBody:i=>{
+            const n=i[0].dataIndex,b=bds&&bds[n];
+            if(!b)return[`  Lacznie: ${totals[n].toFixed(1)} gr/kWh`];
+            return[
+              `  Gielda (RCE)  ${b.rce.toFixed(2)} gr/kWh`,
+              `  Dystrybucja   ${b.dist.toFixed(2)} gr/kWh`,
+              `  OZE+kog+jak   ${b.fees.toFixed(2)} gr/kWh`,
+              `  Marza         ${b.margin.toFixed(2)} gr/kWh`,
+              `  ---------------------`,
+              `  Lacznie       ${b.total.toFixed(2)} gr/kWh`];
+          }
+        }
+      }},
+      scales:{
+        x:{ticks:{color:'#5a6272',font:{family:'Space Mono',size:9},maxRotation:0,autoSkip:false,
+          callback:(v,i)=>i%4===0?labels[i]:''},grid:{color:'rgba(255,255,255,.03)'}},
+        y:{ticks:{color:'#5a6272',font:{family:'Space Mono',size:9},callback:v=>v.toFixed(0)},
+          grid:{color:'rgba(255,255,255,.03)'}}
+      }}
+  });
+}
+
+function updPrice(){
+  if(!todayData.length)return;
+  const now=new Date(),h=now.getHours();
+  const bds=todayData.map(d=>{const dt=new Date(now);dt.setHours(d.hour,0,0,0);return calc(d.rce,zone(dt));});
+  const tots=bds.map(b=>b.total),mn=Math.min(...tots),mx=Math.max(...tots);
+  const avg=tots.reduce((a,b)=>a+b,0)/tots.length;
+  const ci=todayData.findIndex(d=>d.hour===h);
+  const p=bds[ci<0?0:ci];if(!p)return;
+  document.getElementById('pNow').textContent=p.total.toFixed(1);
+  document.getElementById('pNow').style.color=pColor(p.total,mn,mx);
+  document.getElementById('bRce').textContent=p.rce.toFixed(2)+' gr/kWh';
+  document.getElementById('bDist').textContent=p.dist.toFixed(2)+' gr/kWh';
+  document.getElementById('bFees').textContent=p.fees.toFixed(2)+' gr/kWh';
+  document.getElementById('bMargin').textContent=p.margin.toFixed(2)+' gr/kWh';
+  document.getElementById('sMin').textContent=mn.toFixed(1)+' gr';
+  document.getElementById('sMax').textContent=mx.toFixed(1)+' gr';
+  document.getElementById('sAvg').textContent=avg.toFixed(1)+' gr';
+  const badge=document.getElementById('pBadge');
+  badge.style.display='inline-flex';
+  const t1=mn+(mx-mn)*.33,t2=mn+(mx-mn)*.66;
+  if(p.total<t1){badge.className='price-badge badge-cheap';badge.textContent='v tania energia';}
+  else if(p.total<t2){badge.className='price-badge badge-mid';badge.textContent='-- srednia cena';}
+  else{badge.className='price-badge badge-exp';badge.textContent='^ droga energia';}
+}
+
+function updClock(){
+  const now=new Date(),pad=n=>String(n).padStart(2,'0');
+  document.getElementById('cT').textContent=`${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const D=['Nd','Pn','Wt','Sr','Cz','Pt','So'],M=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paz','lis','gru'];
+  document.getElementById('cD').textContent=`${D[now.getDay()]} ${now.getDate()} ${M[now.getMonth()]} ${now.getFullYear()}`;
+  const z=zone(now),el=document.getElementById('cP');
+  if(z==='day'){el.className='clock-period period-day';el.textContent='Strefa dzienna';}
+  else if(z==='extra'){el.className='clock-period period-extra';el.textContent='Strefa extra';}
+  else{el.className='clock-period period-night';el.textContent='Strefa nocna';}
+}
+
+async function load(){
+  const now=new Date(),today=ds(now),tmrDt=new Date(now);
+  tmrDt.setDate(tmrDt.getDate()+1);const tmr=ds(tmrDt);
+  try{
+    const raw=await fetchRCE(today);
+    if(!raw.length)throw new Error('Brak danych');
+    todayData=byHour(raw);
+    const bds=todayData.map(d=>{const dt=new Date(now);dt.setHours(d.hour,0,0,0);return calc(d.rce,zone(dt));});
+    const tots=bds.map(b=>+b.total.toFixed(2)),mn=Math.min(...tots),mx=Math.max(...tots);
+    const colors=tots.map(p=>pColor(p,mn,mx));
+    const labels=todayData.map(d=>`${String(d.hour).padStart(2,'0')}:00`);
+    const ci=todayData.findIndex(d=>d.hour===now.getHours());
+    document.getElementById('tL').style.display='none';
+    document.getElementById('tW').style.display='block';
+    if(chT)chT.destroy();
+    chT=mkChart('cT2',labels,tots,colors,ci,bds);
+    updPrice();
+    const t=new Date().toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('upd').textContent=t;
+    document.getElementById('footer').textContent='odswiezone '+t;
+  }catch(e){
+    document.getElementById('tL').style.display='none';
+    const eb=document.getElementById('errBox');eb.style.display='block';eb.textContent='Blad: '+e.message;
+  }
+  try{
+    const rawT=await fetchRCE(tmr);
+    document.getElementById('tmrL').style.display='none';
+    if(!rawT.length){
+      document.getElementById('tmrND').style.display='flex';
+      document.getElementById('tmrBadge').textContent='dostepne po 14:00';
+    }else{
+      tmrData=byHour(rawT);
+      const tBds=tmrData.map(d=>{const dt=new Date(tmrDt);dt.setHours(d.hour,0,0,0);return calc(d.rce,zone(dt));});
+      const tTots=tBds.map(b=>+b.total.toFixed(2)),tMn=Math.min(...tTots),tMx=Math.max(...tTots);
+      const tColors=tTots.map(p=>pColor(p,tMn,tMx));
+      const tLabels=tmrData.map(d=>`${String(d.hour).padStart(2,'0')}:00`);
+      document.getElementById('tmrW').style.display='block';
+      if(chTmr)chTmr.destroy();
+      chTmr=mkChart('cTmr',tLabels,tTots,tColors,-1,tBds);
+      document.getElementById('tmrBadge').textContent=`min ${tMn.toFixed(1)} max ${tMx.toFixed(1)} gr/kWh`;
+    }
+  }catch(e){
+    document.getElementById('tmrL').style.display='none';
+    document.getElementById('tmrND').style.display='flex';
+  }
+}
+
+setInterval(updClock,1000);updClock();load();
+setInterval(updPrice,60000);setInterval(load,15*60*1000);
+</script>
+</body>
+</html>
