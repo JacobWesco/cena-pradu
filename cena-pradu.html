@@ -7,11 +7,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
-:root {
+:root{
   --bg:#090b0f;--bg2:#10141a;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
-  --text:#e6e9f0;--muted:#5a6272;--cheap:#22c55e;--cheap-bg:rgba(34,197,94,0.11);
-  --mid:#f59e0b;--mid-bg:rgba(245,158,11,0.11);--exp:#ef4444;--exp-bg:rgba(239,68,68,0.11);
-  --accent:#3b82f6;--sp:#1db954;--sp-bg:rgba(29,185,84,0.11);
+  --text:#e6e9f0;--muted:#5a6272;
+  --cheap:#22c55e;--cheap-bg:rgba(34,197,94,0.11);
+  --mid:#f59e0b;--mid-bg:rgba(245,158,11,0.11);
+  --exp:#ef4444;--exp-bg:rgba(239,68,68,0.11);
+  --accent:#3b82f6;--sp:#1db954;
   --mono:'Space Mono',monospace;--sans:'DM Sans',sans-serif;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -19,8 +21,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .app{display:grid;grid-template-columns:300px 1fr;height:100vh;width:100%}
 .left{display:flex;flex-direction:column;gap:9px;padding:12px;border-right:1px solid var(--border);overflow:hidden}
 .right{display:flex;flex-direction:column;gap:9px;padding:12px;overflow:hidden}
-.brand{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;padding-bottom:7px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between}
+
+/* brand */
+.brand{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;padding-bottom:7px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;flex-shrink:0}
 .brand em{color:var(--accent);font-style:normal}
+
+/* clock */
 .clock-card{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:12px 14px;display:flex;flex-direction:column;align-items:center;gap:3px;flex-shrink:0}
 .clock-time{font-family:var(--mono);font-size:54px;font-weight:700;line-height:1;letter-spacing:-3px}
 .clock-date{font-size:10px;color:var(--muted);font-family:var(--mono);letter-spacing:.04em}
@@ -28,6 +34,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .period-day{background:rgba(245,158,11,.14);color:#f59e0b}
 .period-night{background:rgba(99,102,241,.14);color:#818cf8}
 .period-extra{background:rgba(34,197,94,.14);color:#22c55e}
+
+/* price card — no breakdown */
 .price-card{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:11px 14px;flex-shrink:0}
 .slbl{font-family:var(--mono);font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
 .price-row{display:flex;align-items:baseline;gap:5px}
@@ -37,16 +45,18 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .badge-cheap{background:var(--cheap-bg);color:var(--cheap)}
 .badge-mid{background:var(--mid-bg);color:var(--mid)}
 .badge-exp{background:var(--exp-bg);color:var(--exp)}
-.bdgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin-top:9px;padding-top:9px;border-top:1px solid var(--border)}
-.bdi{display:flex;flex-direction:column;gap:1px}
-.bdl{font-size:8px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
-.bdv{font-size:11px;font-family:var(--mono)}
+
+/* stats */
 .stats-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;flex-shrink:0}
 .sc{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:9px 11px}
 .sl{font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:var(--mono)}
 .sv{font-size:17px;font-family:var(--mono);font-weight:700;margin-top:3px}
+
+/* misc left */
 .err{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:7px;padding:7px 11px;font-size:9px;color:#f87171;font-family:var(--mono);display:none}
-.footer{font-size:9px;color:var(--muted);font-family:var(--mono);text-align:center;margin-top:auto;padding-top:4px}
+.footer{font-size:9px;color:var(--muted);font-family:var(--mono);text-align:center;padding-top:2px;flex-shrink:0}
+
+/* charts */
 .chart-card{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:11px 14px;display:flex;flex-direction:column;flex:1;min-height:0}
 .chart-hdr{display:flex;align-items:center;gap:7px;margin-bottom:8px;flex-shrink:0}
 .chart-ttl{font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
@@ -59,73 +69,54 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 @keyframes spin{to{transform:rotate(360deg)}}
 .nodata{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:10px;font-family:var(--mono);flex:1;text-align:center}
 
-/* ── SPOTIFY PANEL ── */
-.sp-card{
-  background:var(--bg2);border:1px solid var(--border);border-radius:11px;
-  padding:11px 14px;flex-shrink:0;display:flex;flex-direction:column;gap:8px;
-}
-.sp-login{
-  display:flex;align-items:center;justify-content:center;gap:10px;
-  padding:6px 0;
-}
-.sp-login-btn{
-  display:flex;align-items:center;gap:7px;
-  background:var(--sp);color:#000;border:none;border-radius:100px;
-  padding:7px 16px;font-size:11px;font-family:var(--mono);font-weight:700;
-  letter-spacing:.06em;cursor:pointer;transition:opacity .2s;
-}
+/* ── SPOTIFY ── */
+.sp-card{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:11px 14px;flex-shrink:0;display:flex;flex-direction:column;gap:7px}
+.sp-hdr{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.sp-device{font-size:8px;color:var(--muted);font-family:var(--mono);font-style:italic;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+
+/* login */
+.sp-login{display:flex;align-items:center;justify-content:center;padding:4px 0}
+.sp-login-btn{display:flex;align-items:center;gap:7px;background:var(--sp);color:#000;border:none;border-radius:100px;padding:7px 16px;font-size:11px;font-family:var(--mono);font-weight:700;letter-spacing:.06em;cursor:pointer;transition:opacity .2s}
 .sp-login-btn:hover{opacity:.85}
 .sp-login-btn svg{width:14px;height:14px;fill:#000}
+
+/* player row */
 .sp-player{display:none;gap:10px;align-items:center}
-.sp-cover{
-  width:52px;height:52px;border-radius:6px;object-fit:cover;
-  background:var(--bg3);flex-shrink:0;
-}
-.sp-cover-placeholder{
-  width:52px;height:52px;border-radius:6px;background:var(--bg);
-  display:flex;align-items:center;justify-content:center;flex-shrink:0;
-}
-.sp-cover-placeholder svg{width:20px;height:20px;fill:var(--muted)}
+.sp-cover{width:48px;height:48px;border-radius:6px;object-fit:cover;flex-shrink:0}
+.sp-cover-ph{width:48px;height:48px;border-radius:6px;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sp-cover-ph svg{width:18px;height:18px;fill:var(--muted)}
 .sp-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .sp-track{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp-artist{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sp-progress-wrap{position:relative;height:3px;background:rgba(255,255,255,.1);border-radius:2px;cursor:pointer}
-.sp-progress-bar{height:3px;background:var(--sp);border-radius:2px;transition:width .5s linear;pointer-events:none}
+.sp-prog-wrap{height:3px;background:rgba(255,255,255,.1);border-radius:2px;cursor:pointer;position:relative}
+.sp-prog-bar{height:3px;background:var(--sp);border-radius:2px;transition:width .5s linear;pointer-events:none}
 .sp-times{display:flex;justify-content:space-between;font-size:8px;color:var(--muted);font-family:var(--mono);margin-top:2px}
-.sp-controls{display:flex;align-items:center;gap:6px}
-.sp-btn{
-  background:none;border:none;color:var(--text);cursor:pointer;
-  padding:5px;border-radius:6px;display:flex;align-items:center;justify-content:center;
-  transition:background .15s,color .15s;
-}
+
+/* controls */
+.sp-controls{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.sp-btn{background:none;border:none;color:var(--text);cursor:pointer;padding:5px;border-radius:6px;display:flex;align-items:center;justify-content:center;transition:background .15s}
 .sp-btn:hover{background:rgba(255,255,255,.08)}
 .sp-btn svg{width:16px;height:16px;fill:currentColor}
-.sp-btn.play-btn svg{width:20px;height:20px}
-.sp-btn.active{color:var(--sp)}
-.sp-vol-wrap{display:flex;align-items:center;gap:5px;margin-left:auto}
-.sp-vol-icon svg{width:13px;height:13px;fill:var(--muted)}
-.sp-vol{
-  -webkit-appearance:none;appearance:none;
-  width:70px;height:3px;border-radius:2px;
-  background:linear-gradient(to right,var(--sp) 0%,var(--sp) 50%,rgba(255,255,255,.15) 50%);
-  cursor:pointer;outline:none;
-}
-.sp-vol::-webkit-slider-thumb{
-  -webkit-appearance:none;width:12px;height:12px;border-radius:50%;
-  background:var(--text);cursor:pointer;
-}
-.sp-device{font-size:8px;color:var(--muted);font-family:var(--mono);text-align:right;font-style:italic}
+.sp-btn.play svg{width:20px;height:20px}
+.sp-vol-btn{background:var(--bg);border:1px solid var(--border);color:var(--text);cursor:pointer;width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:14px;font-weight:700;transition:background .15s;flex-shrink:0;user-select:none}
+.sp-vol-btn:hover{background:rgba(255,255,255,.1)}
+.sp-vol-btn:active{background:rgba(255,255,255,.18)}
+.sp-vol-pct{font-family:var(--mono);font-size:10px;color:var(--muted);min-width:28px;text-align:center}
 </style>
 </head>
 <body>
 <div class="app">
+
+  <!-- ══ LEFT ══ -->
   <div class="left">
     <div class="brand"><span>&#9889; G12W &middot; <em>Energa</em></span><span id="upd">&#8230;</span></div>
+
     <div class="clock-card">
       <div class="clock-time" id="cT">--:--</div>
       <div class="clock-date" id="cD">--</div>
       <div class="clock-period" id="cP">--</div>
     </div>
+
     <div class="price-card">
       <div class="slbl">Twoja cena teraz</div>
       <div class="price-row">
@@ -133,21 +124,63 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
         <div class="price-unit">gr/kWh</div>
       </div>
       <div class="price-badge badge-mid" id="pBadge" style="display:none"></div>
-      <div class="bdgrid">
-        <div class="bdi"><div class="bdl">Gielda (RCE)</div><div class="bdv" id="bRce">--</div></div>
-        <div class="bdi"><div class="bdl">Dystrybucja</div><div class="bdv" id="bDist">--</div></div>
-        <div class="bdi"><div class="bdl">OZE+kog+jak</div><div class="bdv" id="bFees">--</div></div>
-        <div class="bdi"><div class="bdl">Marza</div><div class="bdv" id="bMargin">--</div></div>
-      </div>
     </div>
+
     <div class="stats-grid">
       <div class="sc"><div class="sl">Min dzis</div><div class="sv" id="sMin" style="color:var(--cheap)">--</div></div>
       <div class="sc"><div class="sl">Sr. dzis</div><div class="sv" id="sAvg" style="color:var(--mid)">--</div></div>
       <div class="sc"><div class="sl">Max dzis</div><div class="sv" id="sMax" style="color:var(--exp)">--</div></div>
     </div>
+
+    <!-- SPOTIFY -->
+    <div class="sp-card">
+      <div class="sp-hdr">
+        <span class="dot" style="background:#1db954"></span>
+        <span class="slbl" style="margin:0">Spotify</span>
+        <span class="sp-device" id="spDevice"></span>
+      </div>
+
+      <div class="sp-login" id="spLogin">
+        <button class="sp-login-btn" onclick="spAuth()">
+          <svg viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+          Zaloguj przez Spotify
+        </button>
+      </div>
+
+      <div class="sp-player" id="spPlayer">
+        <div id="spCoverWrap" class="sp-cover-ph">
+          <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+        </div>
+        <div class="sp-info">
+          <div class="sp-track" id="spTrack">Nic nie gra</div>
+          <div class="sp-artist" id="spArtist">&mdash;</div>
+          <div class="sp-prog-wrap" id="spProgWrap">
+            <div class="sp-prog-bar" id="spProg" style="width:0%"></div>
+          </div>
+          <div class="sp-times"><span id="spPos">0:00</span><span id="spDur">0:00</span></div>
+        </div>
+        <div class="sp-controls">
+          <button class="sp-btn" onclick="spPrev()" title="Poprzedni">
+            <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+          </button>
+          <button class="sp-btn play" id="spPlayBtn" onclick="spToggle()">
+            <svg id="spPlayIco" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <button class="sp-btn" onclick="spNext()" title="Nastepny">
+            <svg viewBox="0 0 24 24"><path d="m6 18 8.5-6L6 6v12zm2.5-6L15 6v12z"/></svg>
+          </button>
+          <button class="sp-vol-btn" onclick="spVolStep(-10)" title="Ciszej">&#8722;</button>
+          <span class="sp-vol-pct" id="spVolPct">--</span>
+          <button class="sp-vol-btn" onclick="spVolStep(10)" title="Glosniej">+</button>
+        </div>
+      </div>
+    </div>
+
     <div class="err" id="errBox"></div>
     <div class="footer" id="footer"></div>
   </div>
+
+  <!-- ══ RIGHT ══ -->
   <div class="right">
     <div class="chart-card">
       <div class="chart-hdr">
@@ -167,60 +200,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
       <div id="tmrND" class="nodata" style="display:none">Dane na jutro dostepne po 14:00</div>
       <div class="chart-wrap" id="tmrW" style="display:none"><canvas id="cTmr" role="img"></canvas></div>
     </div>
-
-    <!-- SPOTIFY -->
-    <div class="sp-card" id="spCard">
-      <div class="chart-hdr" style="margin-bottom:0">
-        <span class="dot" style="background:#1db954"></span>
-        <span class="chart-ttl">Spotify</span>
-        <span id="spDevice" class="sp-device" style="margin-left:auto"></span>
-      </div>
-      <!-- Login -->
-      <div class="sp-login" id="spLogin">
-        <button class="sp-login-btn" onclick="spAuth()">
-          <svg viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
-          Zaloguj przez Spotify
-        </button>
-      </div>
-      <!-- Player -->
-      <div class="sp-player" id="spPlayer">
-        <div class="sp-cover-placeholder" id="spCoverWrap">
-          <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
-        </div>
-        <div class="sp-info">
-          <div class="sp-track" id="spTrack">Nic nie gra</div>
-          <div class="sp-artist" id="spArtist">&mdash;</div>
-          <div class="sp-progress-wrap" id="spProgWrap">
-            <div class="sp-progress-bar" id="spProg" style="width:0%"></div>
-          </div>
-          <div class="sp-times"><span id="spPos">0:00</span><span id="spDur">0:00</span></div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
-          <div class="sp-controls">
-            <button class="sp-btn" onclick="spPrev()" title="Poprzedni">
-              <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
-            </button>
-            <button class="sp-btn play-btn" id="spPlayBtn" onclick="spToggle()" title="Play/Pause">
-              <svg id="spPlayIco" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            </button>
-            <button class="sp-btn" onclick="spNext()" title="Nastepny">
-              <svg viewBox="0 0 24 24"><path d="m6 18 8.5-6L6 6v12zm2.5-6L15 6v12z"/></svg>
-            </button>
-            <div class="sp-vol-wrap">
-              <span class="sp-vol-icon">
-                <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
-              </span>
-              <input type="range" class="sp-vol" id="spVol" min="0" max="100" value="50" oninput="spVolChange(this.value)">
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
   </div>
 </div>
+
 <script>
-/* ═══════════════ ELECTRICITY ═══════════════ */
+/* ═══ ELECTRICITY ═══ */
 const T={g12DayStart:6,g12DayEnd:22,g12ExtraNightEnabled:true,g12ExtraNightStart:13,g12ExtraNightEnd:15,
 g12ActiveDays:[1,2,3,4,5],g12DayDistributionRate:.494091,g12NightDistributionRate:.104673,
 qualityFeeRate:.040713,cogenFeeRate:.00369,ozeFeeRate:.008979,sellerMarginRate:.0984};
@@ -233,102 +217,55 @@ function pColor(p,mn,mx){if(mx===mn)return'#3b82f6';const r=(p-mn)/(mx-mn);retur
 let todayData=[],tmrData=[],chT=null,chTmr=null;
 const ZL={day:'☀ dzienna',night:'☾ nocna',extra:'✦ extra (noc)'};
 function mkChart(id,labels,totals,colors,cur,bds){const ctx=document.getElementById(id).getContext('2d');return new Chart(ctx,{type:'bar',data:{labels,datasets:[{data:totals,backgroundColor:colors,borderColor:labels.map((_,i)=>i===cur?'#fff':'transparent'),borderWidth:labels.map((_,i)=>i===cur?2:0),borderRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#161b23',titleColor:'#9ca3af',bodyColor:'#e6e9f0',borderColor:'rgba(255,255,255,.13)',borderWidth:1,padding:10,titleFont:{family:'Space Mono',size:11},bodyFont:{family:'Space Mono',size:10},callbacks:{title:i=>labels[i[0].dataIndex],afterTitle:i=>{const b=bds&&bds[i[0].dataIndex];return b?(ZL[b.zone]||''):'';},label:()=>null,afterBody:i=>{const n=i[0].dataIndex,b=bds&&bds[n];if(!b)return[`  Lacznie: ${totals[n].toFixed(1)} gr/kWh`];return[`  Gielda (RCE)  ${b.rce.toFixed(2)} gr/kWh`,`  Dystrybucja   ${b.dist.toFixed(2)} gr/kWh`,`  OZE+kog+jak   ${b.fees.toFixed(2)} gr/kWh`,`  Marza         ${b.margin.toFixed(2)} gr/kWh`,`  ---------------------`,`  Lacznie       ${b.total.toFixed(2)} gr/kWh`];}}}},scales:{x:{ticks:{color:'#5a6272',font:{family:'Space Mono',size:9},maxRotation:0,autoSkip:false,callback:(v,i)=>i%4===0?labels[i]:''},grid:{color:'rgba(255,255,255,.03)'}},y:{ticks:{color:'#5a6272',font:{family:'Space Mono',size:9},callback:v=>v.toFixed(0)},grid:{color:'rgba(255,255,255,.03)'}}}}});}
-function updPrice(){if(!todayData.length)return;const now=new Date(),h=now.getHours();const bds=todayData.map(d=>{const dt=new Date(now);dt.setHours(d.hour,0,0,0);return calc(d.rce,zone(dt));});const tots=bds.map(b=>b.total),mn=Math.min(...tots),mx=Math.max(...tots);const avg=tots.reduce((a,b)=>a+b,0)/tots.length;const ci=todayData.findIndex(d=>d.hour===h);const p=bds[ci<0?0:ci];if(!p)return;document.getElementById('pNow').textContent=p.total.toFixed(1);document.getElementById('pNow').style.color=pColor(p.total,mn,mx);document.getElementById('bRce').textContent=p.rce.toFixed(2)+' gr/kWh';document.getElementById('bDist').textContent=p.dist.toFixed(2)+' gr/kWh';document.getElementById('bFees').textContent=p.fees.toFixed(2)+' gr/kWh';document.getElementById('bMargin').textContent=p.margin.toFixed(2)+' gr/kWh';document.getElementById('sMin').textContent=mn.toFixed(1)+' gr';document.getElementById('sMax').textContent=mx.toFixed(1)+' gr';document.getElementById('sAvg').textContent=avg.toFixed(1)+' gr';const badge=document.getElementById('pBadge');badge.style.display='inline-flex';const t1=mn+(mx-mn)*.33,t2=mn+(mx-mn)*.66;if(p.total<t1){badge.className='price-badge badge-cheap';badge.textContent='v tania energia';}else if(p.total<t2){badge.className='price-badge badge-mid';badge.textContent='-- srednia cena';}else{badge.className='price-badge badge-exp';badge.textContent='^ droga energia';}}
+function updPrice(){if(!todayData.length)return;const now=new Date(),h=now.getHours();const bds=todayData.map(d=>{const dt=new Date(now);dt.setHours(d.hour,0,0,0);return calc(d.rce,zone(dt));});const tots=bds.map(b=>b.total),mn=Math.min(...tots),mx=Math.max(...tots);const avg=tots.reduce((a,b)=>a+b,0)/tots.length;const ci=todayData.findIndex(d=>d.hour===h);const p=bds[ci<0?0:ci];if(!p)return;document.getElementById('pNow').textContent=p.total.toFixed(1);document.getElementById('pNow').style.color=pColor(p.total,mn,mx);document.getElementById('sMin').textContent=mn.toFixed(1)+' gr';document.getElementById('sMax').textContent=mx.toFixed(1)+' gr';document.getElementById('sAvg').textContent=avg.toFixed(1)+' gr';const badge=document.getElementById('pBadge');badge.style.display='inline-flex';const t1=mn+(mx-mn)*.33,t2=mn+(mx-mn)*.66;if(p.total<t1){badge.className='price-badge badge-cheap';badge.textContent='v tania energia';}else if(p.total<t2){badge.className='price-badge badge-mid';badge.textContent='-- srednia cena';}else{badge.className='price-badge badge-exp';badge.textContent='^ droga energia';}}
 function updClock(){const now=new Date(),pad=n=>String(n).padStart(2,'0');document.getElementById('cT').textContent=`${pad(now.getHours())}:${pad(now.getMinutes())}`;const D=['Nd','Pn','Wt','Sr','Cz','Pt','So'],M=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paz','lis','gru'];document.getElementById('cD').textContent=`${D[now.getDay()]} ${now.getDate()} ${M[now.getMonth()]} ${now.getFullYear()}`;const z=zone(now),el=document.getElementById('cP');if(z==='day'){el.className='clock-period period-day';el.textContent='Strefa dzienna';}else if(z==='extra'){el.className='clock-period period-extra';el.textContent='Strefa extra';}else{el.className='clock-period period-night';el.textContent='Strefa nocna';}}
 async function load(){const now=new Date(),today=ds(now),tmrDt=new Date(now);tmrDt.setDate(tmrDt.getDate()+1);const tmr=ds(tmrDt);try{const raw=await fetchRCE(today);if(!raw.length)throw new Error('Brak danych');todayData=byHour(raw);const bds=todayData.map(d=>{const dt=new Date(now);dt.setHours(d.hour,0,0,0);return calc(d.rce,zone(dt));});const tots=bds.map(b=>+b.total.toFixed(2)),mn=Math.min(...tots),mx=Math.max(...tots);const colors=tots.map(p=>pColor(p,mn,mx));const labels=todayData.map(d=>`${String(d.hour).padStart(2,'0')}:00`);const ci=todayData.findIndex(d=>d.hour===now.getHours());document.getElementById('tL').style.display='none';document.getElementById('tW').style.display='block';if(chT)chT.destroy();chT=mkChart('cT2',labels,tots,colors,ci,bds);updPrice();const t=new Date().toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});document.getElementById('upd').textContent=t;document.getElementById('footer').textContent='odswiezone '+t;}catch(e){document.getElementById('tL').style.display='none';const eb=document.getElementById('errBox');eb.style.display='block';eb.textContent='Blad: '+e.message;}try{const rawT=await fetchRCE(tmr);document.getElementById('tmrL').style.display='none';if(!rawT.length){document.getElementById('tmrND').style.display='flex';document.getElementById('tmrBadge').textContent='dostepne po 14:00';}else{tmrData=byHour(rawT);const tBds=tmrData.map(d=>{const dt=new Date(tmrDt);dt.setHours(d.hour,0,0,0);return calc(d.rce,zone(dt));});const tTots=tBds.map(b=>+b.total.toFixed(2)),tMn=Math.min(...tTots),tMx=Math.max(...tTots);const tColors=tTots.map(p=>pColor(p,tMn,tMx));const tLabels=tmrData.map(d=>`${String(d.hour).padStart(2,'0')}:00`);document.getElementById('tmrW').style.display='block';if(chTmr)chTmr.destroy();chTmr=mkChart('cTmr',tLabels,tTots,tColors,-1,tBds);document.getElementById('tmrBadge').textContent=`min ${tMn.toFixed(1)} max ${tMx.toFixed(1)} gr/kWh`;}}catch(e){document.getElementById('tmrL').style.display='none';document.getElementById('tmrND').style.display='flex';}}
 setInterval(updClock,1000);updClock();load();
 setInterval(updPrice,60000);setInterval(load,15*60*1000);
 
-/* ═══════════════ SPOTIFY ═══════════════ */
-const SP_CLIENT_ID = 'cd0e1fc870df49b8a8dce12bd556482a';
-const SP_REDIRECT   = 'https://jacobwesco.github.io/cena-pradu/cena-pradu';
-const SP_SCOPES     = 'user-read-playback-state user-modify-playback-state user-read-currently-playing';
+/* ═══ SPOTIFY ═══ */
+const SP_CLIENT_ID='cd0e1fc870df49b8a8dce12bd556482a';
+const SP_REDIRECT='https://jacobwesco.github.io/cena-pradu/cena-pradu';
+const SP_SCOPES='user-read-playback-state user-modify-playback-state user-read-currently-playing';
+let spToken=null,spIsPlaying=false,spDuration=0,spPosition=0,spVolume=50,spProgTimer=null;
 
-let spToken = null;
-let spIsPlaying = false;
-let spDuration = 0;
-let spPosition = 0;
-let spProgTimer = null;
-
-/* ── PKCE helpers ── */
-function rndStr(len){const a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';let s='';for(let i=0;i<len;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
-async function sha256(plain){const enc=new TextEncoder().encode(plain);const buf=await crypto.subtle.digest('SHA-256',enc);return buf;}
-function b64url(buf){return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function rndStr(n){const a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';let s='';for(let i=0;i<n;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
+async function sha256(p){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(p));}
+function b64url(b){return btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 
 async function spAuth(){
-  const verifier=rndStr(128);
-  sessionStorage.setItem('sp_verifier',verifier);
-  const challenge=b64url(await sha256(verifier));
-  const params=new URLSearchParams({client_id:SP_CLIENT_ID,response_type:'code',redirect_uri:SP_REDIRECT,scope:SP_SCOPES,code_challenge_method:'S256',code_challenge:challenge});
-  window.location='https://accounts.spotify.com/authorize?'+params;
+  const v=rndStr(128);sessionStorage.setItem('sp_v',v);
+  const c=b64url(await sha256(v));
+  const p=new URLSearchParams({client_id:SP_CLIENT_ID,response_type:'code',redirect_uri:SP_REDIRECT,scope:SP_SCOPES,code_challenge_method:'S256',code_challenge:c});
+  window.location='https://accounts.spotify.com/authorize?'+p;
 }
-
-async function spExchangeCode(code){
-  const verifier=sessionStorage.getItem('sp_verifier');
-  if(!verifier)return;
-  const res=await fetch('https://accounts.spotify.com/api/token',{
-    method:'POST',
-    headers:{'Content-Type':'application/x-www-form-urlencoded'},
-    body:new URLSearchParams({grant_type:'authorization_code',code,redirect_uri:SP_REDIRECT,client_id:SP_CLIENT_ID,code_verifier:verifier})
-  });
-  const data=await res.json();
-  if(data.access_token){
-    spToken=data.access_token;
-    const exp=Date.now()+data.expires_in*1000;
-    localStorage.setItem('sp_token',spToken);
-    localStorage.setItem('sp_exp',exp);
-    if(data.refresh_token)localStorage.setItem('sp_refresh',data.refresh_token);
-    sessionStorage.removeItem('sp_verifier');
-    history.replaceState({},'',window.location.pathname);
-    spShowPlayer();
-    spPoll();
-  }
+async function spExchange(code){
+  const v=sessionStorage.getItem('sp_v');if(!v)return;
+  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'authorization_code',code,redirect_uri:SP_REDIRECT,client_id:SP_CLIENT_ID,code_verifier:v})});
+  const d=await r.json();
+  if(d.access_token){spToken=d.access_token;localStorage.setItem('sp_token',spToken);localStorage.setItem('sp_exp',Date.now()+d.expires_in*1000);if(d.refresh_token)localStorage.setItem('sp_ref',d.refresh_token);sessionStorage.removeItem('sp_v');history.replaceState({},'',location.pathname);spShowPlayer();spPoll();}
 }
-
 async function spRefresh(){
-  const refresh=localStorage.getItem('sp_refresh');
-  if(!refresh)return false;
-  const res=await fetch('https://accounts.spotify.com/api/token',{
-    method:'POST',
-    headers:{'Content-Type':'application/x-www-form-urlencoded'},
-    body:new URLSearchParams({grant_type:'refresh_token',refresh_token:refresh,client_id:SP_CLIENT_ID})
-  });
-  const data=await res.json();
-  if(data.access_token){
-    spToken=data.access_token;
-    const exp=Date.now()+data.expires_in*1000;
-    localStorage.setItem('sp_token',spToken);
-    localStorage.setItem('sp_exp',exp);
-    if(data.refresh_token)localStorage.setItem('sp_refresh',data.refresh_token);
-    return true;
-  }
+  const ref=localStorage.getItem('sp_ref');if(!ref)return false;
+  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',refresh_token:ref,client_id:SP_CLIENT_ID})});
+  const d=await r.json();
+  if(d.access_token){spToken=d.access_token;localStorage.setItem('sp_token',spToken);localStorage.setItem('sp_exp',Date.now()+d.expires_in*1000);if(d.refresh_token)localStorage.setItem('sp_ref',d.refresh_token);return true;}
   return false;
 }
-
 async function spAPI(path,method='GET',body=null){
   if(!spToken)return null;
-  const exp=parseInt(localStorage.getItem('sp_exp')||0);
-  if(Date.now()>exp-60000)await spRefresh();
-  const opts={method,headers:{Authorization:'Bearer '+spToken}};
-  if(body){opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(body);}
-  const res=await fetch('https://api.spotify.com/v1'+path,opts);
-  if(res.status===204||res.status===202)return null;
-  if(res.status===401){await spRefresh();return null;}
-  if(!res.ok)return null;
-  try{return await res.json();}catch{return null;}
+  if(Date.now()>parseInt(localStorage.getItem('sp_exp')||0)-60000)await spRefresh();
+  const o={method,headers:{Authorization:'Bearer '+spToken}};
+  if(body){o.headers['Content-Type']='application/json';o.body=JSON.stringify(body);}
+  const r=await fetch('https://api.spotify.com/v1'+path,o);
+  if(r.status===204||r.status===202)return null;
+  if(r.status===401){await spRefresh();return null;}
+  if(!r.ok)return null;
+  try{return await r.json();}catch{return null;}
 }
-
-function spShowPlayer(){
-  document.getElementById('spLogin').style.display='none';
-  document.getElementById('spPlayer').style.display='flex';
-}
-function spShowLogin(){
-  document.getElementById('spLogin').style.display='flex';
-  document.getElementById('spPlayer').style.display='none';
-  spToken=null;
-}
-
+function spShowPlayer(){document.getElementById('spLogin').style.display='none';document.getElementById('spPlayer').style.display='flex';}
 function fmtMs(ms){const s=Math.floor(ms/1000);return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;}
+function spSetPlayIco(p){document.getElementById('spPlayIco').innerHTML=p?'<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>':'<path d="M8 5v14l11-7z"/>';}
 
 function spUpdateUI(data){
   if(!data||!data.item){
@@ -338,126 +275,49 @@ function spUpdateUI(data){
     document.getElementById('spPos').textContent='0:00';
     document.getElementById('spDur').textContent='0:00';
     document.getElementById('spDevice').textContent='';
-    spSetPlayIcon(false);
-    return;
+    spSetPlayIco(false);return;
   }
   const item=data.item;
   document.getElementById('spTrack').textContent=item.name;
   document.getElementById('spArtist').textContent=item.artists.map(a=>a.name).join(', ');
-
-  // cover
-  const img=item.album&&item.album.images&&item.album.images[0]?item.album.images[0].url:null;
-  const wrap=document.getElementById('spCoverWrap');
-  if(img){
-    wrap.innerHTML=`<img class="sp-cover" src="${img}" alt="cover">`;
-  }else{
-    wrap.innerHTML=`<div class="sp-cover-placeholder"><svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></div>`;
-  }
-
-  spDuration=item.duration_ms||0;
-  spPosition=data.progress_ms||0;
-  spIsPlaying=data.is_playing;
-  if(spDuration>0){
-    document.getElementById('spProg').style.width=(spPosition/spDuration*100)+'%';
-    // update vol slider gradient
-    const vol=document.getElementById('spVol');
-    vol.style.background=`linear-gradient(to right,var(--sp) 0%,var(--sp) ${vol.value}%,rgba(255,255,255,.15) ${vol.value}%)`;
-  }
+  const img=item.album?.images?.[0]?.url;
+  const w=document.getElementById('spCoverWrap');
+  w.innerHTML=img?`<img class="sp-cover" src="${img}" alt="">`:`<div class="sp-cover-ph"><svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></div>`;
+  spDuration=item.duration_ms||0;spPosition=data.progress_ms||0;spIsPlaying=data.is_playing;
+  if(spDuration>0)document.getElementById('spProg').style.width=(spPosition/spDuration*100)+'%';
   document.getElementById('spPos').textContent=fmtMs(spPosition);
   document.getElementById('spDur').textContent=fmtMs(spDuration);
-  spSetPlayIcon(spIsPlaying);
-
-  // device
-  if(data.device)document.getElementById('spDevice').textContent='▶ '+data.device.name;
-
-  // volume
-  if(data.device&&data.device.volume_percent!=null){
-    const v=data.device.volume_percent;
-    document.getElementById('spVol').value=v;
-    document.getElementById('spVol').style.background=`linear-gradient(to right,var(--sp) 0%,var(--sp) ${v}%,rgba(255,255,255,.15) ${v}%)`;
-  }
-
-  // smooth progress
+  spSetPlayIco(spIsPlaying);
+  if(data.device){document.getElementById('spDevice').textContent='▶ '+data.device.name;if(data.device.volume_percent!=null){spVolume=data.device.volume_percent;document.getElementById('spVolPct').textContent=spVolume+'%';}}
   clearInterval(spProgTimer);
-  if(spIsPlaying){
-    spProgTimer=setInterval(()=>{
-      spPosition+=1000;
-      if(spPosition>spDuration)spPosition=spDuration;
-      if(spDuration>0)document.getElementById('spProg').style.width=(spPosition/spDuration*100)+'%';
-      document.getElementById('spPos').textContent=fmtMs(spPosition);
-    },1000);
-  }
+  if(spIsPlaying){spProgTimer=setInterval(()=>{spPosition=Math.min(spPosition+1000,spDuration);if(spDuration>0)document.getElementById('spProg').style.width=(spPosition/spDuration*100)+'%';document.getElementById('spPos').textContent=fmtMs(spPosition);},1000);}
 }
-
-function spSetPlayIcon(playing){
-  document.getElementById('spPlayIco').innerHTML=playing
-    ?'<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'
-    :'<path d="M8 5v14l11-7z"/>';
-}
-
-async function spPoll(){
-  const data=await spAPI('/me/player');
-  spUpdateUI(data);
-}
-
-async function spToggle(){
-  if(!spToken)return;
-  if(spIsPlaying){
-    await spAPI('/me/player/pause','PUT');
-    spIsPlaying=false;spSetPlayIcon(false);clearInterval(spProgTimer);
-  }else{
-    await spAPI('/me/player/play','PUT');
-    spIsPlaying=true;spSetPlayIcon(true);
-  }
-  setTimeout(spPoll,300);
-}
-
-async function spPrev(){
-  await spAPI('/me/player/previous','POST');
-  setTimeout(spPoll,500);
-}
-
-async function spNext(){
-  await spAPI('/me/player/next','POST');
-  setTimeout(spPoll,500);
-}
+async function spPoll(){const d=await spAPI('/me/player');spUpdateUI(d);}
+async function spToggle(){if(!spToken)return;if(spIsPlaying){await spAPI('/me/player/pause','PUT');spIsPlaying=false;spSetPlayIco(false);clearInterval(spProgTimer);}else{await spAPI('/me/player/play','PUT');spIsPlaying=true;spSetPlayIco(true);}setTimeout(spPoll,300);}
+async function spPrev(){await spAPI('/me/player/previous','POST');setTimeout(spPoll,500);}
+async function spNext(){await spAPI('/me/player/next','POST');setTimeout(spPoll,500);}
 
 let spVolTimer=null;
-function spVolChange(val){
-  document.getElementById('spVol').style.background=`linear-gradient(to right,var(--sp) 0%,var(--sp) ${val}%,rgba(255,255,255,.15) ${val}%)`;
+async function spVolStep(delta){
+  spVolume=Math.max(0,Math.min(100,spVolume+delta));
+  document.getElementById('spVolPct').textContent=spVolume+'%';
   clearTimeout(spVolTimer);
-  spVolTimer=setTimeout(()=>spAPI(`/me/player/volume?volume_percent=${val}`,'PUT'),300);
+  spVolTimer=setTimeout(()=>spAPI(`/me/player/volume?volume_percent=${spVolume}`,'PUT'),250);
 }
 
-/* ── progress bar seek ── */
 document.getElementById('spProgWrap').addEventListener('click',async function(e){
   if(!spDuration||!spToken)return;
-  const rect=this.getBoundingClientRect();
-  const pct=(e.clientX-rect.left)/rect.width;
-  const pos=Math.floor(pct*spDuration);
+  const r=this.getBoundingClientRect(),pct=(e.clientX-r.left)/r.width,pos=Math.floor(pct*spDuration);
   await spAPI(`/me/player/seek?position_ms=${pos}`,'PUT');
-  spPosition=pos;
-  document.getElementById('spProg').style.width=(pos/spDuration*100)+'%';
-  document.getElementById('spPos').textContent=fmtMs(pos);
+  spPosition=pos;document.getElementById('spProg').style.width=(pos/spDuration*100)+'%';document.getElementById('spPos').textContent=fmtMs(pos);
 });
 
-/* ── Boot: check token / handle callback ── */
 (async()=>{
-  const params=new URLSearchParams(window.location.search);
-  const code=params.get('code');
-  if(code){
-    await spExchangeCode(code);
-    return;
-  }
-  const saved=localStorage.getItem('sp_token');
-  const exp=parseInt(localStorage.getItem('sp_exp')||0);
-  if(saved&&Date.now()<exp-60000){
-    spToken=saved;spShowPlayer();spPoll();
-  }else if(localStorage.getItem('sp_refresh')){
-    const ok=await spRefresh();
-    if(ok){spShowPlayer();spPoll();}
-  }
-  // poll every 5s
+  const p=new URLSearchParams(location.search),code=p.get('code');
+  if(code){await spExchange(code);return;}
+  const saved=localStorage.getItem('sp_token'),exp=parseInt(localStorage.getItem('sp_exp')||0);
+  if(saved&&Date.now()<exp-60000){spToken=saved;spShowPlayer();spPoll();}
+  else if(localStorage.getItem('sp_ref')){const ok=await spRefresh();if(ok){spShowPlayer();spPoll();}}
   setInterval(()=>{if(spToken)spPoll();},5000);
 })();
 </script>
