@@ -6,6 +6,8 @@
 <title>Cena Pradu G12W</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<script>Chart.register(ChartDataLabels);</script>
 <style>
 :root{
   --bg:#090b0f;--bg2:#10141a;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
@@ -103,9 +105,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .sp-vol-btn:active{background:rgba(255,255,255,.18)}
 .sp-vol-pct{font-family:var(--mono);font-size:10px;color:var(--muted);min-width:28px;text-align:center}
 
-.clock-card{cursor:pointer;transition:border-color .2s}
-.clock-card:hover{border-color:var(--accent)}
-.clock-hint{font-size:8px;color:var(--muted);font-family:var(--mono);letter-spacing:.08em;margin-top:2px;opacity:.7}
+
 </style>
 </head>
 <body>
@@ -115,7 +115,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   <div class="left">
     <div class="brand"><span>&#9889; G12W &middot; <em>Energa</em></span><span id="upd">&#8230;</span></div>
 
-    <div class="clock-card" onclick="calOpen()" title="Otworz kalendarz">
+    <div class="clock-card">
       <div class="clock-time" id="cT">--:--</div>
       <div class="clock-date" id="cD">--</div>
       <div class="clock-period" id="cP">--</div>
@@ -221,7 +221,7 @@ function byHour(recs){const m={};for(const r of recs){const h=new Date(r.dtime).
 function pColor(p,mn,mx){if(mx===mn)return'#3b82f6';const r=(p-mn)/(mx-mn);return r<.33?'#22c55e':r<.66?'#f59e0b':'#ef4444'}
 let todayData=[],tmrData=[],chT=null,chTmr=null;
 const ZL={day:'☀ dzienna',night:'☾ nocna',extra:'✦ extra (noc)'};
-function mkChart(id,labels,totals,colors,cur,bds){const ctx=document.getElementById(id).getContext('2d');return new Chart(ctx,{type:'bar',data:{labels,datasets:[{data:totals,backgroundColor:colors,borderColor:labels.map((_,i)=>i===cur?'#fff':'transparent'),borderWidth:labels.map((_,i)=>i===cur?2:0),borderRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#161b23',titleColor:'#9ca3af',bodyColor:'#e6e9f0',borderColor:'rgba(255,255,255,.13)',borderWidth:1,padding:10,titleFont:{family:'Space Mono',size:11},bodyFont:{family:'Space Mono',size:10},callbacks:{title:i=>labels[i[0].dataIndex],afterTitle:i=>{const b=bds&&bds[i[0].dataIndex];return b?(ZL[b.zone]||''):'';},label:()=>null,afterBody:i=>{const n=i[0].dataIndex,b=bds&&bds[n];if(!b)return[`  Lacznie: ${totals[n].toFixed(1)} gr/kWh`];return[`  Gielda (RCE)  ${b.rce.toFixed(2)} gr/kWh`,`  Dystrybucja   ${b.dist.toFixed(2)} gr/kWh`,`  OZE+kog+jak   ${b.fees.toFixed(2)} gr/kWh`,`  Marza         ${b.margin.toFixed(2)} gr/kWh`,`  ---------------------`,`  Lacznie       ${b.total.toFixed(2)} gr/kWh`];}}}},scales:{x:{ticks:{color:'#5a6272',font:{family:'Space Mono',size:9},maxRotation:0,autoSkip:false,callback:(v,i)=>i%4===0?labels[i]:''},grid:{color:'rgba(255,255,255,.03)'}},y:{ticks:{color:'#5a6272',font:{family:'Space Mono',size:9},callback:v=>v.toFixed(0)},grid:{color:'rgba(255,255,255,.03)'}}}}});}
+function mkChart(id,labels,totals,colors,cur,bds){const ctx=document.getElementById(id).getContext('2d');return new Chart(ctx,{type:'bar',data:{labels,datasets:[{data:totals,backgroundColor:colors,borderColor:labels.map((_,i)=>i===cur?'#fff':'transparent'),borderWidth:labels.map((_,i)=>i===cur?2:0),borderRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{datalabels:{anchor:'end',align:'end',offset:2,color:'#ffffff',font:{family:'Space Mono',size:9},formatter:v=>v.toFixed(1)},legend:{display:false},tooltip:{backgroundColor:'#161b23',titleColor:'#9ca3af',bodyColor:'#e6e9f0',borderColor:'rgba(255,255,255,.13)',borderWidth:1,padding:10,titleFont:{family:'Space Mono',size:11},bodyFont:{family:'Space Mono',size:10},callbacks:{title:i=>labels[i[0].dataIndex],afterTitle:i=>{const b=bds&&bds[i[0].dataIndex];return b?(ZL[b.zone]||''):'';},label:()=>null,afterBody:i=>{const n=i[0].dataIndex,b=bds&&bds[n];if(!b)return[`  Lacznie: ${totals[n].toFixed(1)} gr/kWh`];return[`  Gielda (RCE)  ${b.rce.toFixed(2)} gr/kWh`,`  Dystrybucja   ${b.dist.toFixed(2)} gr/kWh`,`  OZE+kog+jak   ${b.fees.toFixed(2)} gr/kWh`,`  Marza         ${b.margin.toFixed(2)} gr/kWh`,`  ---------------------`,`  Lacznie       ${b.total.toFixed(2)} gr/kWh`];}}}},scales:{x:{ticks:{color:'#ffffff',font:{family:'Space Mono',size:11},maxRotation:0,autoSkip:false,callback:(v,i)=>i%2===0?labels[i]:''},padding:4,grid:{color:'rgba(255,255,255,.03)'}},y:{ticks:{color:'#5a6272',font:{family:'Space Mono',size:9},callback:v=>v.toFixed(0)},grid:{color:'rgba(255,255,255,.03)'},grace:'15%'}}}});}
 function updPrice(){if(!todayData.length)return;const now=new Date(),h=now.getHours();const bds=todayData.map(d=>{const dt=new Date(now);dt.setHours(d.hour,0,0,0);return calc(d.rce,zone(dt));});const tots=bds.map(b=>b.total),mn=Math.min(...tots),mx=Math.max(...tots);const avg=tots.reduce((a,b)=>a+b,0)/tots.length;const ci=todayData.findIndex(d=>d.hour===h);const p=bds[ci<0?0:ci];if(!p)return;document.getElementById('pNow').textContent=p.total.toFixed(1);document.getElementById('pNow').style.color=pColor(p.total,mn,mx);document.getElementById('sMin').textContent=mn.toFixed(1)+' gr';document.getElementById('sMax').textContent=mx.toFixed(1)+' gr';document.getElementById('sAvg').textContent=avg.toFixed(1)+' gr';const badge=document.getElementById('pBadge');badge.style.display='inline-flex';const t1=mn+(mx-mn)*.33,t2=mn+(mx-mn)*.66;if(p.total<t1){badge.className='price-badge badge-cheap';badge.textContent='v tania energia';}else if(p.total<t2){badge.className='price-badge badge-mid';badge.textContent='-- srednia cena';}else{badge.className='price-badge badge-exp';badge.textContent='^ droga energia';}}
 function updClock(){const now=new Date(),pad=n=>String(n).padStart(2,'0');document.getElementById('cT').textContent=`${pad(now.getHours())}:${pad(now.getMinutes())}`;const D=['Nd','Pn','Wt','Sr','Cz','Pt','So'],M=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paz','lis','gru'];document.getElementById('cD').textContent=`${D[now.getDay()]} ${now.getDate()} ${M[now.getMonth()]} ${now.getFullYear()}`;const z=zone(now),el=document.getElementById('cP');if(z==='day'){el.className='clock-period period-day';el.textContent='Strefa dzienna';}else if(z==='extra'){el.className='clock-period period-extra';el.textContent='Strefa extra';}else{el.className='clock-period period-night';el.textContent='Strefa nocna';}}
 async function load(){const now=new Date(),today=ds(now),tmrDt=new Date(now);tmrDt.setDate(tmrDt.getDate()+1);const tmr=ds(tmrDt);try{const raw=await fetchRCE(today);if(!raw.length)throw new Error('Brak danych');todayData=byHour(raw);const bds=todayData.map(d=>{const dt=new Date(now);dt.setHours(d.hour,0,0,0);return calc(d.rce,zone(dt));});const tots=bds.map(b=>+b.total.toFixed(2)),mn=Math.min(...tots),mx=Math.max(...tots);const colors=tots.map(p=>pColor(p,mn,mx));const labels=todayData.map(d=>`${String(d.hour).padStart(2,'0')}:00`);const ci=todayData.findIndex(d=>d.hour===now.getHours());document.getElementById('tL').style.display='none';document.getElementById('tW').style.display='block';if(chT)chT.destroy();chT=mkChart('cT2',labels,tots,colors,ci,bds);updPrice();const t=new Date().toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});document.getElementById('upd').textContent=t;document.getElementById('footer').textContent='odswiezone '+t;}catch(e){document.getElementById('tL').style.display='none';const eb=document.getElementById('errBox');eb.style.display='block';eb.textContent='Blad: '+e.message;}try{const rawT=await fetchRCE(tmr);document.getElementById('tmrL').style.display='none';if(!rawT.length){document.getElementById('tmrND').style.display='flex';document.getElementById('tmrBadge').textContent='dostepne po 14:00';}else{tmrData=byHour(rawT);const tBds=tmrData.map(d=>{const dt=new Date(tmrDt);dt.setHours(d.hour,0,0,0);return calc(d.rce,zone(dt));});const tTots=tBds.map(b=>+b.total.toFixed(2)),tMn=Math.min(...tTots),tMx=Math.max(...tTots);const tColors=tTots.map(p=>pColor(p,tMn,tMx));const tLabels=tmrData.map(d=>`${String(d.hour).padStart(2,'0')}:00`);document.getElementById('tmrW').style.display='block';if(chTmr)chTmr.destroy();chTmr=mkChart('cTmr',tLabels,tTots,tColors,-1,tBds);document.getElementById('tmrBadge').textContent=`min ${tMn.toFixed(1)} max ${tMx.toFixed(1)} gr/kWh`;}}catch(e){document.getElementById('tmrL').style.display='none';document.getElementById('tmrND').style.display='flex';}}
@@ -325,8 +325,6 @@ document.getElementById('spProgWrap').addEventListener('click',async function(e)
   else if(localStorage.getItem('sp_ref')){const ok=await spRefresh();if(ok){spShowPlayer();spPoll();}}
   setInterval(()=>{if(spToken)spPoll();},5000);
 
-/* ═══ CALENDAR ═══ */
-function calOpen(){window.location.href='https://calendar.google.com/calendar/r/week';}
 })();
 </script>
 </body>
